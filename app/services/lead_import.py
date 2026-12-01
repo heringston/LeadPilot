@@ -26,6 +26,18 @@ def read_csv(file_content : str):
     csv_file = io.StringIO(file_content)
     reader = csv.DictReader(csv_file)
 
+    required_columns = {"full_name", "email", "company"}
+
+    if not reader.fieldnames :
+        raise ValueError("CSV file is empty or missing headers")
+
+    missing_columns = required_columns - set(reader.fieldnames)
+
+    if missing_columns:
+        raise ValueError(
+            f"Missing required CSV colummns : {', '.join(sorted(missing_columns))}"
+        )
+
     return reader
 
 
@@ -59,7 +71,7 @@ def process_csv(file_content : str):
         if error:
             invalid_rows.append({
                 "row" : row_number,
-                "error" : error
+                "error" : str(error)
             }
             )
         else:

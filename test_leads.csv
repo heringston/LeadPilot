@@ -1,0 +1,5 @@
+full_name,email,company,job_title,industry,company_size,location,website
+Thomas,thomas@gmail.com,Google,Developer,Technology,1000,India,https://google.com
+Alex,alex@gmail.com,Microsoft,Manager,Technology,5000,USA,https://microsoft.com
+John,invalid-email,Amazon,Engineer,Technology,2000,India,https://amazon.com
+Thomas,thomas@gmail.com,Google,Developer,Technology,1000,India,https://google.com
