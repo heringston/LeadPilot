@@ -1,7 +1,12 @@
-from fastapi import APIRouter, File, UploadFile, HTTPException
+from fastapi import APIRouter, File, UploadFile, HTTPException, Depends
 
 from app.schemas.import_preview import ImportPreviewResponse
 from app.services.lead_import import process_csv
+
+from sqlalchemy.orm import Session
+from app.db.database import get_db
+from app.models.lead import Lead
+from app.schemas.lead import LeadCreate
 
 router = APIRouter(
     prefix = "/api/v1/leads",
@@ -56,3 +61,55 @@ async def preview_csv(file : UploadFile = File(...)):
     )
 
 
+@router.post("/import")
+async def import_csv(
+    leads : list[LeadCreate],
+    db : Session = Depends(get_db)
+):
+    emails = [lead.email for lead in leads]
+
+    existing_emails = {
+        email
+        for (email,) in db.query(Lead.email)
+        .filter(Lead.email.in_(emails))
+        .all()
+    }
+
+    new_leads = []
+    skipped_emails = set(existing_emails)
+
+    for lead in leads:
+        if lead.email in skipped_emails:
+            continue
+
+        skipped_emails.add(lead.email)
+        new_leads.append(lead)
+
+    db_leads = [
+        Lead(**lead.model_dump())
+             for lead in new_leads
+    ]
+
+    db.add_all(db_leads)
+
+    try:
+        db.commit()
+    except Exception:
+        db.rollback()
+
+        raise HTTPException(
+            status_code=500,
+            detail="Failed to import leads"
+        )
+
+    return {
+        "message" : "Leads imported successfully",
+        "total_received" : len(leads),
+        "imported_count" : len(db_leads),
+        "skipped_count" : len(leads) - len(db_leads)
+    }
+
+@router.get("/")
+def get_leads(db : Session = Depends(get_db)):
+
+    return db.query(Lead).all()
