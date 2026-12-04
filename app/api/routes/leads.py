@@ -1,4 +1,4 @@
-from fastapi import APIRouter, File, UploadFile, HTTPException, Depends
+from fastapi import APIRouter, File, UploadFile, HTTPException, Depends, Query
 
 from app.schemas.import_preview import ImportPreviewResponse
 from app.services.lead_import import process_csv
@@ -7,6 +7,13 @@ from sqlalchemy.orm import Session
 from app.db.database import get_db
 from app.models.lead import Lead
 from app.schemas.lead import LeadCreate
+
+from app.schemas.ai import (
+    LeadQualificationRequest,
+    LeadQualificationResponse
+)
+
+from app.services.lead_qualification import qualify_existing_lead
 
 router = APIRouter(
     prefix = "/api/v1/leads",
@@ -110,6 +117,36 @@ async def import_csv(
     }
 
 @router.get("/")
-def get_leads(db : Session = Depends(get_db)):
+def get_leads(
+    skip : int = Query(default=0, ge=0),
+    limit : int = Query(default=10, ge=1,le=100),
+    db : Session = Depends(get_db)
+):
+    return (
+        db.query(Lead)
+        .order_by(Lead.id)
+        .offset(skip)
+        .limit(limit)
+        .all()
+    )
 
-    return db.query(Lead).all()
+@router.post("/{lead_id}/qualify", response_model=LeadQualificationResponse)
+def qualify_lead_endpoint(
+    lead_id : int,
+    request : LeadQualificationRequest,
+    db : Session = Depends(get_db)
+):
+    lead = db.query(Lead).filter(Lead.id == lead_id).first()
+
+    if not lead:
+        raise HTTPException(
+            status_code=404,
+            detail="Lead not found"
+        )
+
+    qualification = qualify_existing_lead(lead, request.icp)
+
+    return LeadQualificationResponse(
+        lead_id=lead.id,
+        qualification=qualification
+    )

@@ -5,6 +5,7 @@ from sqlalchemy.orm import DeclarativeBase, sessionmaker
 
 class Settings(BaseSettings):
     database_url : str
+    groq_api_key : str
 
     class Config:
         env_file = ".env"
