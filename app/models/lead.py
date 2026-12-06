@@ -36,4 +36,7 @@ class Lead(Base):
     qualification_strengths : Mapped[list | None] = mapped_column(JSON, nullable=True)
     qualification_weaknesses : Mapped[list | None] = mapped_column(JSON, nullable=True)
 
+    outreach_email_subject : Mapped[str | None] = mapped_column(Text, nullable=True)
+    outreach_email_body : Mapped[str | None] = mapped_column(Text, nullable=True)
+
 

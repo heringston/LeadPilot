@@ -190,6 +190,18 @@ def generate_email_endpoint(
                                 request.value_proposition
                                 )
 
+    lead.outreach_email_subject = email.subject
+    lead.outreach_email_body = email.body
+
+    try:
+        db.commit()
+        db.refresh(lead)
+    except Exception:
+        db.rollback()
+        raise HTTPException(
+            status_code=500,
+            detail="Failed to save email details"
+        )
 
     return OutreachEmailResponse(
         lead_id=lead.id,
