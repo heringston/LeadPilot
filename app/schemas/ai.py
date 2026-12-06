@@ -17,3 +17,18 @@ class LeadQualificationResponse(BaseModel):
     lead_id : int
     qualification : LeadQualification
 
+class OutreachEmail(BaseModel):
+    model_config=ConfigDict(extra="forbid")
+
+    subject : str
+    body : str
+
+class OutreachEmailRequest(BaseModel):
+    product_description : str = Field(min_length=10)
+    value_proposition : str = Field(min_length=10)
+
+class OutreachEmailResponse(BaseModel):
+    lead_id : int
+    email : OutreachEmail
+
+

@@ -10,10 +10,12 @@ from app.schemas.lead import LeadCreate
 
 from app.schemas.ai import (
     LeadQualificationRequest,
-    LeadQualificationResponse
+    LeadQualificationResponse,
+    OutreachEmailRequest,
+    OutreachEmailResponse
 )
 
-from app.services.lead_qualification import qualify_existing_lead
+from app.services.lead_qualification import qualify_existing_lead, generate_lead_email
 
 router = APIRouter(
     prefix = "/api/v1/leads",
@@ -146,7 +148,50 @@ def qualify_lead_endpoint(
 
     qualification = qualify_existing_lead(lead, request.icp)
 
+    lead.is_qualified = qualification.is_qualified
+    lead.qualification_score = qualification.score
+    lead.qualification_reasoning = qualification.reasoning
+    lead.qualification_strengths = qualification.strengths
+    lead.qualification_weaknesses = qualification.weaknesses
+
+    try:
+        db.commit()
+        db.refresh(lead)
+    except Exception as error:
+        db.rollback()
+        raise HTTPException(
+            status_code=500,
+            detail=str(error)
+        )
+
     return LeadQualificationResponse(
         lead_id=lead.id,
         qualification=qualification
+    )
+
+@router.post("/{lead_id}/generate-email", response_model=OutreachEmailResponse)
+def generate_email_endpoint(
+    lead_id : int,
+    request : OutreachEmailRequest,
+    db : Session = Depends(get_db)
+):
+
+    lead = db.query(Lead).filter(Lead.id == lead_id).first()
+
+    if not lead:
+        raise HTTPException(
+            status_code=404,
+            detail="Lead not found"
+        )
+
+    email = generate_lead_email(
+                                lead, 
+                                request.product_description, 
+                                request.value_proposition
+                                )
+
+
+    return OutreachEmailResponse(
+        lead_id=lead.id,
+        email=email
     )

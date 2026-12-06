@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from sqlalchemy import DateTime, Integer, String, func
+from sqlalchemy import DateTime, Integer, String, func, Boolean, Text, JSON
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.database import Base
@@ -29,4 +29,11 @@ class Lead(Base):
                                                   server_default=func.now(),
                                                   onupdate=func.now(),
                                                   nullable=False)
+
+    is_qualified : Mapped[bool | None] = mapped_column(Boolean, nullable=True)
+    qualification_score : Mapped[int | None] = mapped_column(Integer, nullable=True)
+    qualification_reasoning : Mapped[str | None] = mapped_column(Text, nullable=True)
+    qualification_strengths : Mapped[list | None] = mapped_column(JSON, nullable=True)
+    qualification_weaknesses : Mapped[list | None] = mapped_column(JSON, nullable=True)
+
 
