@@ -11,7 +11,7 @@ st.set_page_config(
 st.markdown(
     """
     <style>
-    [role="tab"] {
+    [data-testid="stTab"] {
         flex: 1 1 0% !important;
         display: flex !important;
         justify-content: center !important;
@@ -21,6 +21,24 @@ st.markdown(
     """,
     unsafe_allow_html=True,
 )
+
+st.markdown(
+    """
+    <style>
+    [data-testid="stMetric"],
+    [data-testid="stMetricLabel"],
+    [data-testid="stMetricValue"] {
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: center !important;
+        align-items: center !important;
+        text-align: center !important;
+    }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
 
 st.title("LeadPilot")
 st.subheader("AI powered Lead Qualification and Outreach")
@@ -40,7 +58,6 @@ tab_import, tab_qualification, tab_outreach, tab_management = st.tabs([
 ])
 
 with tab_import:
-    st.divider()
 
     st.header("Upload Leads")
 
@@ -217,7 +234,6 @@ with tab_qualification:
 
 with tab_outreach:
 
-    st.divider()
     st.header("Personalized Outreach")
 
     response = requests.get(
@@ -284,8 +300,6 @@ with tab_outreach:
 
 with tab_management:
 
-    st.divider()
-
     st.header("Lead Management")
 
     if st.button("Refresh Leads"):
@@ -308,11 +322,15 @@ with tab_management:
             if lead['outreach_email_subject']
         )
 
+        st.space("small")
+
         col1 , col2, col3 = st.columns([1, 1, 1])
 
         col1.metric("Total leads" , len(all_leads))
         col2.metric("Qualified Leads" , qualified_count)
         col3.metric("Emails Generated" , email_count)
+
+        st.space("small")
 
         status_filter = st.selectbox(
                     "Filter by Qualificatiion Status",
