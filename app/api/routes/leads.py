@@ -4,6 +4,7 @@ from app.schemas.import_preview import ImportPreviewResponse
 from app.services.lead_import import process_csv
 
 from sqlalchemy.orm import Session
+from sqlalchemy import insert
 from app.db.database import get_db
 from app.models.lead import Lead
 from app.schemas.lead import LeadCreate
@@ -16,6 +17,7 @@ from app.schemas.ai import (
 )
 
 from app.services.lead_qualification import qualify_existing_lead, generate_lead_email
+
 
 router = APIRouter(
     prefix = "/api/v1/leads",
@@ -94,12 +96,19 @@ async def import_csv(
         skipped_emails.add(lead.email)
         new_leads.append(lead)
 
-    db_leads = [
-        Lead(**lead.model_dump())
-             for lead in new_leads
+
+
+    lead_rows = [
+        lead.model_dump()
+        for lead in new_leads
     ]
 
-    db.add_all(db_leads)
+
+    if lead_rows:
+        db.execute(
+            insert(Lead),
+            lead_rows
+        )
 
     try:
         db.commit()
@@ -114,8 +123,8 @@ async def import_csv(
     return {
         "message" : "Leads imported successfully",
         "total_received" : len(leads),
-        "imported_count" : len(db_leads),
-        "skipped_count" : len(leads) - len(db_leads)
+        "imported_count" : len(new_leads),
+        "skipped_count" : len(leads) - len(new_leads)
     }
 
 @router.get("/")

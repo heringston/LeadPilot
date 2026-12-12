@@ -14,6 +14,7 @@ settings = Settings()
 
 engine = create_engine(settings.database_url)
 
+
 SessionLocal = sessionmaker(
     bind=engine,
     autoflush=False,
