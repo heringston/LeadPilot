@@ -67,20 +67,46 @@ def benchmark_get(skip, limit):
     if response.status_code == 200:
         print(f"Returned Leads : {len(response.json())}")
 
+def benchmark_qualification(lead_id , icp):
+
+    start_time = time.perf_counter()
+
+    response = requests.post(
+        f"{API_URL}/{lead_id}/qualify",
+        json={"icp" : icp}
+    )
+
+    qualify_time = time.perf_counter() - start_time
+
+    print(f"Elapsed Time : {qualify_time}")
+    print(f"Lead id  : {lead_id}")
+    print(f"Status Code : {response.status_code}")
+
+    if response.status_code == 200:
+        print(f"Score : {response.json()['qualification']['score']}")
+    else:
+        print("Error Qualifying Lead")
 
 
-if __name__ == "__main__":
+def benchmark_outreach(lead_id , product_description, value_proposition):
 
-    # benchmark_import(100)
-    # benchmark_import(500)
+    start_time = time.perf_counter()
 
-    # for i in range(9):
-    #     print(f"Batch {i}")
-    #     benchmark_import(10000)
+    response = requests.post(
+        f"{API_URL}/{lead_id}/generate-email",
+        json={
+            "product_description" : product_description,
+            "value_proposition" : value_proposition
+        }
+    )
 
+    outreach_time = time.perf_counter() - start_time
 
-    print("Lead Retrieval Benchmark")
+    print(f"Status Code : {response.status_code}")
+    print(f"Lead id : {lead_id}")
+    print(f"Response Time : {outreach_time}")
 
-    benchmark_get(0, 100)
-    benchmark_get(50000, 100)
-    benchmark_get(90000, 100)
+    if response.status_code == 200:
+        print(f"Email Generated")
+    else:
+        print("Error Generating Email")
