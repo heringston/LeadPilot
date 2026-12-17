@@ -155,7 +155,7 @@ def qualify_lead_endpoint(
             detail="Lead not found"
         )
 
-    qualification = qualify_existing_lead(lead, request.icp)
+    qualification = qualify_existing_lead(db, lead, request.icp)
 
     lead.is_qualified = qualification.is_qualified
     lead.qualification_score = qualification.score
@@ -194,10 +194,11 @@ def generate_email_endpoint(
         )
 
     email = generate_lead_email(
-                                lead, 
-                                request.product_description, 
-                                request.value_proposition
-                                )
+        db,
+        lead, 
+        request.product_description, 
+        request.value_proposition
+    )
 
     lead.outreach_email_subject = email.subject
     lead.outreach_email_body = email.body
